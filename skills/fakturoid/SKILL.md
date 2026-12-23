@@ -41,6 +41,7 @@ Pomocník `scripts/fa` (vedle tohoto souboru) obstará pro API token, User-Agent
    - Nikdy nehledej, nevypisuj ani neukládej přihlašovací údaje ani token jinam než do souboru, který spravuje `fa`.
 2. Pokud uživatel má soubor s vlastními zvyklostmi (`$FAKTUROID_CONVENTIONS`, výchozí `~/.config/fakturoid/conventions.md`), přečti ho a řiď se jím – má přednost před obecnými pravidly níže.
    - Je-li nastavená `FAKTUROID_CONVENTIONS_REPO` (`owner/repo`, soukromé repo se zvyklostmi) a soubor zvyklostí chybí: najdi klon v pracovních složkách (v cloudu `/home/user/<repo>`). Když tam není, připoj repo do sezení (v Claude Code v cloudu nástroj `add_repo`, přístup `read`) a naklonuj ho, jak nástroj řekne. Čti `$FAKTUROID_CONVENTIONS`, pokud je nastavená, jinak `conventions.md` v kořeni klonu. Udělej to hned na začátku, bez ptaní – uživatel to nastavením proměnné povolil. Když se připojení nepovede, řekni to a pokračuj bez zvyklostí.
+3. Jsou-li vedle souboru zvyklostí `stav.md` a `denik.md`, přečti `stav.md` celý a z `denik.md` poslední zápisy. Viz „Deník a stav“.
 
 ## Bezpečnost
 
@@ -152,6 +153,21 @@ fa PATCH 'accounts/{slug}/expenses/<id>.json' '{"private_note":"…","received_o
 U položek posílej jejich `id`, jinak se přidají znovu; smazání položky: `{"lines":[{"id":…, "_destroy":true}]}`. Uzamčený náklad vrátí 403.
 - Údaje dodavatele v nákladu (`supplier_name` atd.) jsou kopie ze založení. Přes API je nezměníš, ani znovu nastaveným `subject_id`. Oprav kontakt (`fa PATCH 'accounts/{slug}/subjects/<id>.json'`) a uživatele požádej o aktualizaci údajů dodavatele u nákladu v aplikaci.
 - Po každé úpravě porovnej `vat_rates_summary`, `received_on` a `taxable_fulfillment_due` před a po. Změna, která do podaného období zasáhnout neměla, ho nesmí změnit (viz „Opravy po podání“).
+
+## Deník a stav (doporučeno)
+
+Sezení si mezi sebou nic nepamatují. Veď proto vedle souboru zvyklostí (ideálně v soukromém repu) dva soubory. Když chybí, nabídni uživateli jejich založení.
+
+- **`denik.md` – co se udělalo a proč.** Po každé práci, která ve Fakturoidu něco změnila, přidej nahoru zápis s datem:
+  - založené náklady (číslo, dodavatel, číslo dokladu, `received_on`, částka),
+  - úpravy ve tvaru původní → nová hodnota,
+  - smazané položky a přeskočené duplicity,
+  - rozhodnutí uživatele, předpoklady a co zůstalo neověřené.
+
+  Starší zápisy nepřepisuj, opravu zapiš jako nový.
+- **`stav.md` – kde jsme a co příště.** Období DPH (otevřené / podané, lhůta) a otevřené úkoly s číslem nákladu. Na začátku ho přečti a připomeň úkoly, které spěchají. Na konci ho aktualizuj a hotové úkoly smaž. Je to jen záznam: skutečný stav ověř ve Fakturoidu.
+
+Trvalá pravidla patří do souboru zvyklostí, ne do deníku. Zapisuj průběžně, ne až na konci: kontejner v cloudu se po sezení maže, takže změny commitni a pushni (v Claude Code v cloudu je k tomu potřeba `add_repo` s přístupem `push`). Když skončí na jiné než výchozí větvi, řekni uživateli, že je má sloučit, jinak je příští sezení neuvidí. Soubory obsahují účetní údaje, **nikdy je nedávej do veřejného repa**. Přihlašovací údaje do nich nepiš.
 
 ## ISDOC
 Hlavní pole: `ID` (číslo dokladu), `IssueDate`, `TaxPointDate` (DUZP), `AccountingSupplierParty` (IČO v `PartyIdentification/ID`, DIČ v `PartyTaxScheme/CompanyID`), `InvoiceLines/InvoiceLine` (`Item/Description`, `InvoicedQuantity`, `UnitPrice` bez DPH, `ClassifiedTaxCategory/Percent`), `TaxTotal`, `LegalMonetaryTotal` (`PayableRoundingAmount` → `round_total: true`), `PaymentMeans` (VS, účet; `PayableAmount` = 0 znamená uhrazeno).

@@ -99,6 +99,15 @@ Pravidla specifická pro tvoje účetnictví (např. jak pojmenovávat cesty za 
 
 **V cloudu bez klikání navíc:** záložka umí předvybrat jen jedno repo a kontejner se po sezení maže. Dej proto zvyklosti do soukromého repa (soubor `conventions.md` v kořeni) a do proměnných prostředí přidej `FAKTUROID_CONVENTIONS_REPO=owner/repo`. Agent si repo na začátku práce sám připojí a naklonuje (nástroj `add_repo`), stačí záložka jen na tento skill. Repo musí být dostupné přes tvůj připojený GitHub (Claude GitHub App).
 
+### Deník a stav
+
+Vedle `conventions.md` doporučujeme vést ve stejném soukromém repu:
+
+- `denik.md` – co agent zaúčtoval, změnil nebo smazal a proč,
+- `stav.md` – stav období DPH a úkoly na příště.
+
+Skill je na začátku přečte a po práci doplní, takže další sezení naváže tam, kde předchozí skončilo. Aby je agent mohl v cloudu uložit, potřebuje k repu právo zápisu. Do veřejného repa je nedávej.
+
 ## Upozornění
 
 Skill je pomůcka, ne daňové poradenství. Agent může udělat chybu – před podáním přiznání výsledky zkontroluj.
